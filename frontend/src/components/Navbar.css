@@ -1,0 +1,30 @@
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1e3a8a; /* MNIT BLUE */
+  padding: 12px 20px;
+  color: white;
+}
+
+.brand {
+  margin: 0;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.nav-middle a {
+  margin: 0 15px;
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.nav-middle a:hover {
+  text-decoration: underline;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+}

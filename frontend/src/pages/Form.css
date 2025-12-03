@@ -1,0 +1,27 @@
+.form-container {
+  width: 90%;
+  max-width: 400px;
+  margin: auto;
+  padding-top: 30px;
+}
+
+.form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.form-card input {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.submit-btn {
+  background: #4caf50;
+  padding: 10px;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 6px;
+}

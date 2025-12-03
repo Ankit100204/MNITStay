@@ -1,0 +1,34 @@
+.student-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.student-sidebar {
+  width: 220px;
+  background: #1e1e1e;
+  color: white;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.student-sidebar a {
+  color: #ccc;
+  text-decoration: none;
+}
+
+.student-sidebar a:hover {
+  color: #fff;
+}
+
+.student-main {
+  flex-grow: 1;
+  padding: 20px;
+}
+
+.student-topbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 15px;
+}

@@ -1,0 +1,23 @@
+.complaints-page {
+  padding: 20px;
+}
+
+.complaints-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.complaints-table th,
+.complaints-table td {
+  border: 1px solid #ddd;
+  padding: 10px;
+}
+
+.complaints-table th {
+  background: #f4f4f4;
+}
+
+select {
+  padding: 5px;
+}
