@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import "./student.css";
 
 function FileComplaintStudent() {
-  const { user } = useUser();
+  const { user, isLoaded } = useUser();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -21,12 +21,22 @@ function FileComplaintStudent() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!user) return alert("You must be logged in");
+    if (!isLoaded || !user) {
+      alert("You must be logged in to file a complaint!");
+      return;
+    }
+
+    // Convert title + category + description → backend "issue" field (string)
+    const issueText = `
+Title: ${form.title}
+Category: ${form.category}
+Description: ${form.description}
+    `.trim();
 
     try {
-      await api.post("/complaints/add", {
-        ...form,
-        clerkId: user.id, // ⭐ attach student ID
+      await api.post("/complaints", {
+        clerkId: user.id,     // backend uses clerkId
+        issue: issueText,     // backend requires "issue"
       });
 
       alert("Complaint submitted successfully!");
@@ -49,12 +59,13 @@ function FileComplaintStudent() {
           type="text"
           name="title"
           placeholder="e.g. Water leakage"
+          value={form.title}
           onChange={handleChange}
           required
         />
 
         <label>Category</label>
-        <select name="category" onChange={handleChange} required>
+        <select name="category" value={form.category} onChange={handleChange} required>
           <option value="">Select Category</option>
           <option value="Maintenance">Maintenance</option>
           <option value="Electricity">Electricity</option>
@@ -68,6 +79,7 @@ function FileComplaintStudent() {
           name="description"
           placeholder="Describe the issue..."
           rows="5"
+          value={form.description}
           onChange={handleChange}
           required
         />

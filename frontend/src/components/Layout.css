@@ -1,14 +1,44 @@
-.layout-container {
+.layout-wrapper {
   display: flex;
+  min-height: 100vh;
+  background: #f5f7fa;
 }
 
-.main-content {
-  flex-grow: 1;
+/* Sidebar */
+.sidebar {
+  width: 230px;
+  background: #111;
+  color: white;
   padding: 20px;
+  display: flex;
+  flex-direction: column;
 }
 
-.topbar {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 20px;
+.brand {
+  font-size: 24px;
+  margin-bottom: 30px;
+}
+
+.menu a {
+  color: #ddd;
+  text-decoration: none;
+  padding: 10px 0;
+  display: block;
+}
+
+.menu a:hover {
+  color: white;
+}
+
+/* Main content */
+.content-area {
+  flex: 1;
+  padding: 30px;
+  position: relative;
+}
+
+.user-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
 }

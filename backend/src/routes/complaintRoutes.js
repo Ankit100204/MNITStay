@@ -2,7 +2,6 @@ console.log("🔥 complaintRoutes loaded");
 
 const express = require("express");
 const router = express.Router();
-const Complaint = require("../models/Complaint");
 
 const {
   fileComplaint,
@@ -12,50 +11,43 @@ const {
   deleteComplaint
 } = require("../controllers/complaintController");
 
-// ----------------------------------------------------
-// FILE COMPLAINT (Student)
-// ----------------------------------------------------
-router.post("/add", fileComplaint);
-console.log("🔥 Route POST /complaints/add created");
 
-// ----------------------------------------------------
-// GET ALL COMPLAINTS (Admin)
-// ----------------------------------------------------
+// ---------------------------------------------
+// 1️⃣ FILE COMPLAINT (Student)
+// ---------------------------------------------
+router.post("/", fileComplaint);
+console.log("🔥 POST /api/complaints");
+
+
+// ---------------------------------------------
+// 2️⃣ GET ALL COMPLAINTS (Admin)
+// ---------------------------------------------
 router.get("/", getAllComplaints);
-console.log("🔥 Route GET /complaints created");
+console.log("🔥 GET /api/complaints");
 
-// ----------------------------------------------------
-// GET COMPLAINTS OF A STUDENT (Using Clerk ID)
-// ----------------------------------------------------
-router.get("/student/:clerkId", async (req, res) => {
-  try {
-    const complaints = await Complaint.find({
-      clerkId: req.params.clerkId,
-    }).sort({ createdAt: -1 });
 
-    res.json({ complaints });
+// ---------------------------------------------
+// 3️⃣ GET COMPLAINTS BY STUDENT (using clerkId)
+// ---------------------------------------------
+router.get("/student/:clerkId", getComplaintsByStudent);
+console.log("🔥 GET /api/complaints/student/:clerkId");
 
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-console.log("🔥 Route GET /complaints/student/:clerkId created");
 
-// ----------------------------------------------------
-// UPDATE COMPLAINT STATUS (Admin)
-// ----------------------------------------------------
-router.put("/update/:id", updateComplaintStatus);
-console.log("🔥 Route PUT /complaints/update/:id created");
+// ---------------------------------------------
+// 4️⃣ UPDATE COMPLAINT STATUS (Admin)
+// ---------------------------------------------
+router.put("/:id", updateComplaintStatus);
+console.log("🔥 PUT /api/complaints/:id");
 
-// ----------------------------------------------------
-// DELETE COMPLAINT (Optional)
-// ----------------------------------------------------
+
+// ---------------------------------------------
+// 5️⃣ DELETE COMPLAINT (Admin)
+// ---------------------------------------------
 router.delete("/:id", deleteComplaint);
-console.log("🔥 Route DELETE /complaints/:id created");
+console.log("🔥 DELETE /api/complaints/:id");
 
-// ----------------------------------------------------
-// EXPORT ROUTER
-// ----------------------------------------------------
+
+// ---------------------------------------------
 module.exports = router;
 
 console.log("🔥 complaintRoutes export complete");

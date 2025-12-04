@@ -2,25 +2,36 @@ const Complaint = require("../models/Complaint");
 const Student = require("../models/Student");
 const Room = require("../models/Room");
 
-// 1️⃣ FILE A COMPLAINT
+
+// ----------------------------------------------------
+// 1️⃣ FILE A COMPLAINT (Student)
+// ----------------------------------------------------
 exports.fileComplaint = async (req, res) => {
   try {
-    const { studentId, issue } = req.body;
+    const { clerkId, issue } = req.body;
 
-    const student = await Student.findById(studentId).populate("room");
+    // Validate input
+    if (!clerkId || !issue)
+      return res.status(400).json({ error: "clerkId and issue are required" });
+
+    // Find student using clerkId
+    const student = await Student.findOne({ clerkId }).populate("room");
     if (!student)
       return res.status(404).json({ error: "Student not found" });
 
+    // Create complaint
     const complaint = await Complaint.create({
-      studentId,
-      roomId: student.room, // auto-link room
-      issue
+      clerkId: student.clerkId,          // for fetching easily
+      studentId: student._id,            // proper reference
+      roomId: student.room ? student.room._id : null,
+      issue,
+      status: "Pending"
     });
 
     res.status(201).json({
       success: true,
       message: "Complaint filed successfully",
-      complaint
+      complaint,
     });
 
   } catch (err) {
@@ -28,7 +39,11 @@ exports.fileComplaint = async (req, res) => {
   }
 };
 
-// 2️⃣ GET ALL COMPLAINTS (ADMIN)
+
+
+// ----------------------------------------------------
+// 2️⃣ GET ALL COMPLAINTS (Admin)
+// ----------------------------------------------------
 exports.getAllComplaints = async (req, res) => {
   try {
     const complaints = await Complaint.find()
@@ -42,13 +57,24 @@ exports.getAllComplaints = async (req, res) => {
   }
 };
 
-// 3️⃣ GET COMPLAINTS BY STUDENT
+
+
+// ----------------------------------------------------
+// 3️⃣ GET COMPLAINTS BY STUDENT (using clerkId)
+// ----------------------------------------------------
 exports.getComplaintsByStudent = async (req, res) => {
   try {
-    const { studentId } = req.params;
+    const { clerkId } = req.params;
 
-    const complaints = await Complaint.find({ studentId })
-      .populate("roomId");
+    const student = await Student.findOne({ clerkId });
+    if (!student)
+      return res.status(404).json({ error: "Student not found" });
+
+    const complaints = await Complaint.find({
+      clerkId: student.clerkId          // ✔ correct field
+    })
+      .populate("roomId")
+      .sort({ createdAt: -1 });
 
     res.json({ success: true, complaints });
 
@@ -57,11 +83,19 @@ exports.getComplaintsByStudent = async (req, res) => {
   }
 };
 
-// 4️⃣ UPDATE COMPLAINT STATUS (ADMIN)
+
+
+// ----------------------------------------------------
+// 4️⃣ UPDATE COMPLAINT STATUS (Admin)
+// ----------------------------------------------------
 exports.updateComplaintStatus = async (req, res) => {
   try {
     const { id } = req.params;
-    const { status } = req.body; // "Pending", "In Progress", "Resolved"
+    const { status } = req.body;
+
+    const validStatuses = ["Pending", "In Progress", "Resolved"];
+    if (!validStatuses.includes(status))
+      return res.status(400).json({ error: "Invalid status value" });
 
     const complaint = await Complaint.findByIdAndUpdate(
       id,
@@ -75,7 +109,7 @@ exports.updateComplaintStatus = async (req, res) => {
     res.json({
       success: true,
       message: "Status updated",
-      complaint
+      complaint,
     });
 
   } catch (err) {
@@ -83,7 +117,11 @@ exports.updateComplaintStatus = async (req, res) => {
   }
 };
 
-// 5️⃣ DELETE COMPLAINT (optional)
+
+
+// ----------------------------------------------------
+// 5️⃣ DELETE COMPLAINT
+// ----------------------------------------------------
 exports.deleteComplaint = async (req, res) => {
   try {
     const { id } = req.params;

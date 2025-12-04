@@ -5,13 +5,16 @@ const Room = require("../models/Room");
 const Student = require("../models/Student");
 const Complaint = require("../models/Complaint");
 
-// Dashboard summary route
+// ----------------------------------------------------
+// ADMIN DASHBOARD SUMMARY
+// ----------------------------------------------------
 router.get("/summary", async (req, res) => {
   try {
     const rooms = await Room.countDocuments();
     const students = await Student.countDocuments();
     const complaints = await Complaint.countDocuments();
 
+    // Count pending complaints correctly
     const pending = await Complaint.countDocuments({ status: "Pending" });
 
     res.json({

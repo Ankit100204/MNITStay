@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import "./Dashboard.css";
 
 function AdminDashboard() {
   const [summary, setSummary] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     api.get("/dashboard/summary")
       .then(res => setSummary(res.data))
-      .catch(console.log);
+      .catch(err => console.log(err));
   }, []);
 
   if (!summary) return <h2>Loading...</h2>;
@@ -22,7 +24,7 @@ function AdminDashboard() {
         {/* Total Rooms */}
         <div
           className="dash-card"
-          onClick={() => (window.location.href = "/rooms")}
+          onClick={() => navigate("/rooms")}
         >
           <h3>{summary.rooms}</h3>
           <p>Total Rooms</p>
@@ -31,7 +33,7 @@ function AdminDashboard() {
         {/* Total Students */}
         <div
           className="dash-card"
-          onClick={() => (window.location.href = "/students")}
+          onClick={() => navigate("/students")}
         >
           <h3>{summary.students}</h3>
           <p>Total Students</p>
@@ -40,7 +42,7 @@ function AdminDashboard() {
         {/* Total Complaints */}
         <div
           className="dash-card"
-          onClick={() => (window.location.href = "/complaints")}
+          onClick={() => navigate("/complaints")}
         >
           <h3>{summary.complaints}</h3>
           <p>Total Complaints</p>
@@ -49,7 +51,7 @@ function AdminDashboard() {
         {/* Pending Complaints */}
         <div
           className="dash-card"
-          onClick={() => (window.location.href = "/complaints")}
+          onClick={() => navigate("/complaints")}
         >
           <h3>{summary.pending}</h3>
           <p>Pending Complaints</p>

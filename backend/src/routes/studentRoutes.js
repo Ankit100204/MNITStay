@@ -14,50 +14,69 @@ const {
   deleteStudent,
 } = require("../controllers/studentController");
 
-// ----------------------------------------------------
-// STUDENT DASHBOARD (must come BEFORE /:id routes)
-// ----------------------------------------------------
-router.get("/:clerkId/dashboard", async (req, res) => {
-  try {
-    const student = await Student.findOne({ clerkId: req.params.clerkId })
-      .populate("room");
 
+// ---------------------------------------------------
+// CHECK IF STUDENT EXISTS  (used on login redirect)
+// ---------------------------------------------------
+router.get("/clerk/:clerkId/exists", async (req, res) => {
+  try {
+    const student = await Student.findOne({ clerkId: req.params.clerkId });
+    res.json({ exists: !!student });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+console.log("🔥 GET /students/clerk/:clerkId/exists");
+
+
+// ---------------------------------------------------
+// STUDENT DASHBOARD  ✔ FIXED COMPLAINT LOOKUP
+// ---------------------------------------------------
+router.get("/clerk/:clerkId/dashboard", async (req, res) => {
+  try {
+    const { clerkId } = req.params;
+
+    const student = await Student.findOne({ clerkId }).populate("room");
     if (!student) return res.status(404).json({ error: "Student not found" });
 
-    const complaints = await Complaint.find({
-      clerkId: req.params.clerkId,
-    });
+    // FIX: Correct complaint filtering by studentId
+    const complaints = await Complaint.find({ studentId: student._id });
 
-    const pending = complaints.filter((c) => c.status === "pending").length;
+    const pending = complaints.filter(c => c.status === "Pending").length;
 
     res.json({
       roomNumber: student.room?.roomNumber || null,
       totalComplaints: complaints.length,
       pendingComplaints: pending,
     });
+
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
-console.log("🔥 Route GET /students/:clerkId/dashboard created");
+console.log("🔥 GET /students/clerk/:clerkId/dashboard");
 
-// ----------------------------------------------------
-// MY ROOM INFO FOR STUDENT (must also be before /:id)
-// ----------------------------------------------------
-router.get("/:clerkId/room", async (req, res) => {
+
+// ---------------------------------------------------
+// STUDENT ROOM INFO  ✔ FIXED ROOMMATES LOGIC
+// ---------------------------------------------------
+router.get("/clerk/:clerkId/room", async (req, res) => {
   try {
-    const student = await Student.findOne({ clerkId: req.params.clerkId })
+    const { clerkId } = req.params;
+
+    const student = await Student.findOne({ clerkId })
       .populate({
         path: "room",
-        populate: [{ path: "students" }, { path: "inventory" }],
+        populate: [
+          { path: "students" },
+          { path: "inventory" }
+        ],
       });
 
     if (!student) return res.status(404).json({ error: "Student not found" });
 
-    const roommates = student.room
-      ? student.room.students.filter(
-          (s) => s._id.toString() !== student._id.toString()
-        )
+    const roommates = student.room?.students
+      ? student.room.students.filter(s => s._id.toString() !== student._id.toString())
       : [];
 
     res.json({
@@ -65,38 +84,28 @@ router.get("/:clerkId/room", async (req, res) => {
       inventory: student.room?.inventory || {},
       roommates,
     });
+
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
-console.log("🔥 Route GET /students/:clerkId/room created");
+console.log("🔥 GET /students/clerk/:clerkId/room");
 
-// ----------------------------------------------------
+
+// ---------------------------------------------------
+// CREATE STUDENT PROFILE
+// ---------------------------------------------------
+router.post("/create-profile", createStudent);
+console.log("🔥 POST /students/create-profile");
+
+
+// ---------------------------------------------------
 // ADMIN CRUD ROUTES
-// ----------------------------------------------------
-
-// CREATE STUDENT
-router.post("/add", createStudent);
-console.log("🔥 Route POST /students/add created");
-
-// GET ALL STUDENTS
+// ---------------------------------------------------
 router.get("/", getAllStudents);
-console.log("🔥 Route GET /students created");
+router.get("/id/:id", getStudentById);
+router.put("/id/:id", updateStudent);
+router.delete("/id/:id", deleteStudent);
 
-// GET STUDENT BY DATABASE ID
-router.get("/:id", getStudentById);
-console.log("🔥 Route GET /students/:id created");
-
-// UPDATE STUDENT
-router.put("/:id", updateStudent);
-console.log("🔥 Route PUT /students/:id created");
-
-// DELETE STUDENT
-router.delete("/:id", deleteStudent);
-console.log("🔥 Route DELETE /students/:id created");
-
-// ----------------------------------------------------
-// EXPORT ROUTER
-// ----------------------------------------------------
-module.exports = router;
 console.log("🔥 studentRoutes export complete");
+module.exports = router;

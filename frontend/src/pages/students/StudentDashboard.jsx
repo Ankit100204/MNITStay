@@ -1,29 +1,39 @@
+import { useUser } from "@clerk/clerk-react";
 import { useEffect, useState } from "react";
 import api from "../../api/axios";
-import { useUser } from "@clerk/clerk-react";
 
 function StudentDashboard() {
-  const { user } = useUser();
+  const { user, isLoaded } = useUser();
   const [info, setInfo] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) return;
+    if (!isLoaded || !user) return;
 
-    api.get(`/students/${user.id}/dashboard`)
-      .then(res => setInfo(res.data))
-      .catch(err => console.log(err));
+    // Load dashboard data ONLY (profile check is StudentRoute’s job)
+    api
+      .get(`/students/clerk/${user.id}/dashboard`)
+      .then((res) => {
+        setInfo(res.data);
+        setLoading(false);
+      })
+      .catch(() => {
+        setInfo({
+          roomNumber: null,
+          totalComplaints: 0,
+          pendingComplaints: 0,
+        });
+        setLoading(false);
+      });
+  }, [isLoaded, user]);
 
-  }, [user]);
-
-  if (!info) return <h2>Loading Dashboard...</h2>;
+  if (loading || !isLoaded) return <h2>Loading Dashboard...</h2>;
 
   return (
     <div className="student-dashboard">
-
-      <h1>Welcome, {user.firstName} 👋</h1>
+      <h1>Welcome, {user.fullName} 👋</h1>
 
       <div className="card-grid">
-
         <div className="dash-card">
           <h3>{info.roomNumber || "Not Assigned"}</h3>
           <p>Your Room Number</p>
@@ -38,7 +48,6 @@ function StudentDashboard() {
           <h3>{info.pendingComplaints}</h3>
           <p>Pending Complaints</p>
         </div>
-
       </div>
     </div>
   );

@@ -14,20 +14,20 @@ function AssignRoom() {
   // Load students + rooms on page load
   useEffect(() => {
     api.get("/students")
-      .then(res => setStudents(res.data.students))
+      .then(res => setStudents(res.data.students || []))
       .catch(console.log);
 
     api.get("/rooms")
-      .then(res => setRooms(res.data.rooms))
+      .then(res => setRooms(res.data.rooms || []))
       .catch(console.log);
   }, []);
 
   // When room changes, show room details
-  const handleRoomChange = (id) => {
-    setSelectedRoom(id);
+  const handleRoomChange = (roomId) => {
+    setSelectedRoom(roomId);
 
-    const room = rooms.find(r => r._id === id);
-    setRoomDetails(room);
+    const room = rooms.find(r => r._id === roomId);
+    setRoomDetails(room || null);
   };
 
   const handleAssign = async () => {
@@ -36,12 +36,33 @@ function AssignRoom() {
       return;
     }
 
-    await api.post("/rooms/assign", {
-      studentId: selectedStudent,
-      roomId: selectedRoom,
-    });
+    // Extra safety: Block assigning when room is full
+    if (roomDetails && roomDetails.students.length >= roomDetails.capacity) {
+      alert("Room is full! Choose another room.");
+      return;
+    }
 
-    alert("Student assigned successfully!");
+    try {
+      await api.post("/rooms/assign", {
+        studentId: selectedStudent,
+        roomId: selectedRoom,
+      });
+
+      alert("Student assigned successfully!");
+
+      // Refresh room list to reflect updated occupancy
+      const updated = await api.get("/rooms");
+      setRooms(updated.data.rooms || []);
+
+      // Reset selections
+      setSelectedStudent("");
+      setSelectedRoom("");
+      setRoomDetails(null);
+
+    } catch (err) {
+      console.log(err);
+      alert("Failed to assign student");
+    }
   };
 
   return (
@@ -49,17 +70,18 @@ function AssignRoom() {
       <h1>Assign Student to Room</h1>
 
       <div className="assign-card">
-        
+
         {/* Student Dropdown */}
         <div className="form-group">
           <label>Select Student</label>
           <select
+            value={selectedStudent}
             onChange={(e) => setSelectedStudent(e.target.value)}
           >
             <option value="">-- Select Student --</option>
             {students.map((s) => (
               <option value={s._id} key={s._id}>
-                {s.name} ({s.enrollment})
+                {s.name} ({s.enrollment || "No Enrollment"})
               </option>
             ))}
           </select>
@@ -69,6 +91,7 @@ function AssignRoom() {
         <div className="form-group">
           <label>Select Room</label>
           <select
+            value={selectedRoom}
             onChange={(e) => handleRoomChange(e.target.value)}
           >
             <option value="">-- Select Room --</option>
@@ -87,11 +110,13 @@ function AssignRoom() {
             <p><b>Occupied:</b> {roomDetails.students.length}</p>
             <p><b>Available:</b> {roomDetails.capacity - roomDetails.students.length}</p>
 
-            <p className={
-              roomDetails.capacity - roomDetails.students.length > 0
-                ? "available"
-                : "full"
-            }>
+            <p
+              className={
+                roomDetails.capacity - roomDetails.students.length > 0
+                  ? "available"
+                  : "full"
+              }
+            >
               {roomDetails.capacity - roomDetails.students.length > 0
                 ? "Available"
                 : "Full"}
@@ -102,7 +127,6 @@ function AssignRoom() {
         <button className="assign-btn" onClick={handleAssign}>
           Assign
         </button>
-
       </div>
     </div>
   );

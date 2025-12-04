@@ -4,20 +4,19 @@ import api from "../../api/axios";
 import "./student.css";
 
 function StudentProfile() {
-  const { user } = useUser();
+  const { user, isLoaded } = useUser();
   const [info, setInfo] = useState(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (!isLoaded || !user) return;
 
     api
-      .get(`/students/${user.id}/dashboard`)
+      .get(`/students/clerk/${user.id}/dashboard`)
       .then((res) => setInfo(res.data))
-      .catch((err) => console.log(err));
-  }, [user]);
+      .catch((err) => console.log("Profile load error:", err));
+  }, [user, isLoaded]);
 
-  if (!user) return <h2>Loading Profile...</h2>;
-  if (!info) return <h2>Loading Student Info...</h2>;
+  if (!isLoaded || !info) return <h2>Loading Profile...</h2>;
 
   return (
     <div className="student-page">

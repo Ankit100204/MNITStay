@@ -3,8 +3,6 @@ console.log("🔥 roomRoutes loaded");
 const express = require("express");
 const router = express.Router();
 
-console.log("🔥 After creating router");
-
 const {
   addRoom,
   getRooms,
@@ -12,24 +10,17 @@ const {
   updateInventory
 } = require("../controllers/roomController");
 
-console.log("🔥 Controller loaded successfully");
-
-// ADD ROOM
 router.post("/add", addRoom);
-console.log("🔥 Route /add created");
+console.log("🔥 POST /api/rooms/add");
 
-// GET ROOMS
 router.get("/", getRooms);
-console.log("🔥 Route / (get rooms) created");
+console.log("🔥 GET /api/rooms");
 
-// ASSIGN STUDENT
 router.post("/assign", assignStudent);
-console.log("🔥 Route /assign created");
+console.log("🔥 POST /api/rooms/assign");
 
-// UPDATE INVENTORY
 router.put("/inventory/:roomId", updateInventory);
-console.log("🔥 Route /inventory/:roomId created");
-
-module.exports = router;
+console.log("🔥 PUT /api/rooms/inventory/:roomId");
 
 console.log("🔥 roomRoutes export complete");
+module.exports = router;

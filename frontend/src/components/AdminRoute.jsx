@@ -4,18 +4,14 @@ import { Navigate } from "react-router-dom";
 function AdminRoute({ children }) {
   const { user, isLoaded } = useUser();
 
-  // Wait for Clerk to load
-  if (!isLoaded) return <div>Loading...</div>;
-
-  // If not logged in → redirect to sign-in
+  if (!isLoaded) return <h2>Loading...</h2>;
   if (!user) return <Navigate to="/sign-in" />;
 
-  // Check admin role
-  const role = user.publicMetadata.role;
+  const email = user.primaryEmailAddress?.emailAddress;
 
-  if (role !== "admin") {
-    alert("Unauthorized. Admins only.");
-    return <Navigate to="/sign-in" />;
+  // Allow only this email as Admin
+  if (email !== "2023ucp1594@mnit.ac.in") {
+    return <Navigate to="/student" />; // ❗ Redirect non-admins to student area
   }
 
   return children;
